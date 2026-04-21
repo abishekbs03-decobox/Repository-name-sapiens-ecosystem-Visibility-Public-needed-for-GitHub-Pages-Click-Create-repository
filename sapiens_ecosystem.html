@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sapiens AI Ecosystem</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: Arial, sans-serif; background: #F2EFE9; padding: 32px 24px; }
+
+  h1 { text-align: center; font-size: 28px; color: #1A1A1A; margin-bottom: 4px; font-weight: 900; letter-spacing: -0.5px; }
+  .subtitle { text-align: center; font-size: 14px; color: #5A5A5A; margin-bottom: 36px; }
+
+  /* ── LANES ── */
+  .lane-wrap { display: flex; flex-direction: column; gap: 0; }
+
+  .lane { display: flex; align-items: stretch; border-radius: 12px; margin-bottom: 6px; overflow: visible; }
+  .lane-label {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    transform: rotate(180deg);
+    font-size: 11px; font-weight: 700; letter-spacing: 2px;
+    color: #fff; padding: 12px 8px;
+    border-radius: 12px 0 0 12px;
+    display: flex; align-items: center; justify-content: center;
+    min-width: 36px; text-transform: uppercase;
+  }
+  .lane-body { flex: 1; padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; }
+
+  /* ── BOXES ── */
+  .row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .box {
+    border-radius: 10px; padding: 12px 16px;
+    font-size: 13px; font-weight: 700;
+    display: flex; flex-direction: column; gap: 4px;
+    min-width: 160px; flex: 1;
+    position: relative;
+  }
+  .box .tag { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; opacity: 0.75; margin-bottom: 2px; }
+  .box .title { font-size: 13px; font-weight: 900; line-height: 1.3; }
+  .box .desc { font-size: 11px; font-weight: 400; line-height: 1.5; opacity: 0.85; margin-top: 2px; }
+
+  /* Arrow */
+  .arr { font-size: 22px; color: #888; flex-shrink: 0; }
+  .arr-down { text-align: center; font-size: 22px; color: #888; padding: 2px 0; }
+  .arr-label { font-size: 10px; color: #888; text-align: center; margin-top: -8px; }
+
+  /* Colours */
+  .blue-box  { background: #1A56C4; color: #fff; }
+  .teal-box  { background: #0F6E56; color: #fff; }
+  .red-box   { background: #CC2200; color: #fff; }
+  .amber-box { background: #B86A00; color: #fff; }
+  .purple-box{ background: #6B21A8; color: #fff; }
+  .green-box { background: #1A7A40; color: #fff; }
+  .gray-box  { background: #2D2D2D; color: #fff; }
+  .light-box { background: #fff; color: #1A1A1A; border: 2px solid #D3D1C7; }
+
+  .lane-blue   .lane-label { background: #1A56C4; }
+  .lane-teal   .lane-label { background: #0F6E56; }
+  .lane-red    .lane-label { background: #CC2200; }
+  .lane-purple .lane-label { background: #6B21A8; }
+  .lane-amber  .lane-label { background: #B86A00; }
+  .lane-gray   .lane-label { background: #2D2D2D; }
+
+  .lane-blue   { background: #EBF2FF; }
+  .lane-teal   { background: #E1F5EE; }
+  .lane-red    { background: #FDEAEA; }
+  .lane-purple { background: #F3E8FF; }
+  .lane-amber  { background: #FFF3E0; }
+  .lane-gray   { background: #F0EFEB; }
+
+  /* Five agents grid */
+  .agents-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .agent-box {
+    background: #0F6E56; color: #fff;
+    border-radius: 10px; padding: 10px 12px;
+    font-size: 11.5px; font-weight: 700;
+    text-align: center;
+  }
+  .agent-box .agent-icon { font-size: 20px; display: block; margin-bottom: 4px; }
+  .agent-box .agent-name { font-size: 11px; font-weight: 900; display: block; }
+  .agent-box .agent-out  { font-size: 10px; font-weight: 400; opacity: 0.85; margin-top: 3px; display: block; line-height: 1.4; }
+
+  /* Two shields */
+  .shields-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .shield {
+    border-radius: 10px; padding: 14px 16px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .shield-dims { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .dim {
+    font-size: 10px; font-weight: 700;
+    padding: 3px 8px; border-radius: 20px;
+    background: rgba(255,255,255,0.2); color: #fff;
+    white-space: nowrap;
+  }
+
+  /* Revenue */
+  .rev-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .rev-box {
+    background: #fff; border: 2px solid #D3D1C7;
+    border-radius: 10px; padding: 12px;
+    text-align: center;
+  }
+  .rev-box .rev-num { font-size: 20px; font-weight: 900; color: #CC2200; display: block; }
+  .rev-box .rev-label { font-size: 10px; color: #5A5A5A; line-height: 1.4; margin-top: 4px; display: block; }
+
+  /* Connector lines */
+  .connector { text-align: center; padding: 4px 0; color: #888; font-size: 13px; }
+  .connector-big { text-align: center; padding: 2px 0; }
+  .connector-big svg { display: inline-block; }
+
+  /* Footer */
+  .footer { text-align: center; font-size: 11px; color: #888; margin-top: 28px; }
+
+  /* Highlight callout */
+  .callout {
+    background: #1A1A1A; color: #fff;
+    border-radius: 12px; padding: 14px 20px;
+    text-align: center; font-size: 13px;
+    font-weight: 700; line-height: 1.6;
+    margin: 6px 0;
+  }
+  .callout span { color: #86EFAC; }
+</style>
+</head>
+<body>
+
+<h1>🛡️ Sapiens AI Ecosystem</h1>
+<p class="subtitle">Sapiens Apex · Sapiens Sentinel Shield · Sapiens Sentinel Fraud — Three products. One connected platform.</p>
+
+<div class="lane-wrap">
+
+  <!-- ── LANE 1: INPUT ── -->
+  <div class="lane lane-blue">
+    <div class="lane-label">Input</div>
+    <div class="lane-body">
+      <div class="row">
+        <div class="box blue-box" style="max-width:200px;">
+          <span class="tag">Carrier</span>
+          <span class="title">Insurance Requirement Document</span>
+          <span class="desc">Motor, Health, Life, Property — any line of business. PDF, Word, or text.</span>
+        </div>
+        <div class="arr">→</div>
+        <div class="box blue-box" style="max-width:200px;">
+          <span class="tag">Carrier</span>
+          <span class="title">Live Insurance Claims</span>
+          <span class="desc">Every claim submitted by a policyholder — FNOL through to settlement.</span>
+        </div>
+        <div class="arr">→</div>
+        <div class="box blue-box" style="max-width:200px;">
+          <span class="tag">Internal</span>
+          <span class="title">Every AI Output</span>
+          <span class="desc">Every decision made by any AI system running inside the carrier's platform.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="arr-down">↓ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↓&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↓</div>
+
+  <!-- ── LANE 2: APEX ── -->
+  <div class="lane lane-teal">
+    <div class="lane-label">Sapiens Apex</div>
+    <div class="lane-body">
+      <div class="row" style="margin-bottom:4px;">
+        <div class="box teal-box" style="max-width:260px; flex:none;">
+          <span class="tag">Product 1</span>
+          <span class="title">🔺 Sapiens Apex Delivery Agent</span>
+          <span class="desc">Carrier uploads requirement document. Five specialist agents activate simultaneously. Full analysis in 4 minutes. No consultant needed on site.</span>
+        </div>
+        <div class="arr">→</div>
+        <div style="flex:1;">
+          <div class="agents-grid">
+            <div class="agent-box">
+              <span class="agent-icon">🔍</span>
+              <span class="agent-name">Discovery</span>
+              <span class="agent-out">Gap report · Completeness score · Sapiens products needed</span>
+            </div>
+            <div class="agent-box">
+              <span class="agent-icon">📋</span>
+              <span class="agent-name">Underwriting</span>
+              <span class="agent-out">Pricing rules mapped to UnderwritingPro config</span>
+            </div>
+            <div class="agent-box">
+              <span class="agent-icon">⚖️</span>
+              <span class="agent-name">Claims</span>
+              <span class="agent-out">FNOL-to-settlement workflow blueprint for ClaimsPro</span>
+            </div>
+            <div class="agent-box">
+              <span class="agent-icon">🔒</span>
+              <span class="agent-name">Compliance</span>
+              <span class="agent-out">FCA · GDPR · EU AI Act breaches flagged instantly</span>
+            </div>
+            <div class="agent-box">
+              <span class="agent-icon">✅</span>
+              <span class="agent-name">Validation</span>
+              <span class="agent-out">10 prioritised test cases · API endpoints · edge cases</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="callout">
+        Apex eliminates the first <span>6–8 weeks</span> of every implementation.
+        The project that used to start in week 8 now starts on <span>day one.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="arr-down">↓ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↓&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↓</div>
+
+  <!-- ── LANE 3: SENTINEL ── -->
+  <div class="lane lane-red">
+    <div class="lane-label">Sapiens Sentinel</div>
+    <div class="lane-body">
+      <div class="row" style="align-items:flex-start; margin-bottom:8px;">
+        <div class="box red-box" style="max-width:220px; flex:none;">
+          <span class="tag">Product 2 · On-Premise Node</span>
+          <span class="title">🛡️ Sapiens Sentinel</span>
+          <span class="desc">Powered by Gemma 4 26B MoE. Installed inside the carrier's own server. Scores every AI output and every claim simultaneously. Data never leaves the client.</span>
+        </div>
+        <div class="arr">→</div>
+        <div style="flex:1;">
+          <div class="shields-row">
+
+            <!-- Shield 1 -->
+            <div class="shield" style="background:#CC2200;">
+              <div style="font-size:12px;font-weight:900;color:#fff;letter-spacing:1px;">SHIELD 1 — AI RISK MONITOR</div>
+              <div style="font-size:11px;color:rgba(255,255,255,0.85);">Monitors every AI output. Catches hallucinations, PII leaks, bias, and regulatory breaches before they reach anyone.</div>
+              <div class="shield-dims">
+                <span class="dim">HRS 30% · Hallucination</span>
+                <span class="dim">PES 25% · PII Exposure</span>
+                <span class="dim">BFS 20% · Bias</span>
+                <span class="dim">MSS 15% · Stability</span>
+                <span class="dim">RCS 10% · Regulatory</span>
+              </div>
+              <div style="margin-top:8px;background:rgba(0,0,0,0.25);border-radius:8px;padding:8px;font-size:11px;color:#fff;">
+                ✅ EU AI Act Article 12 audit trail — automatic<br>
+                ✅ Immutable log — Thales HSM encrypted<br>
+                ✅ SRS Score 0–100 per transaction
+              </div>
+            </div>
+
+            <!-- Shield 2 -->
+            <div class="shield" style="background:#991B1B;">
+              <div style="font-size:12px;font-weight:900;color:#fff;letter-spacing:1px;">SHIELD 2 — FRAUD DETECTOR</div>
+              <div style="font-size:11px;color:rgba(255,255,255,0.85);">Scores every claim for fraud across five dimensions. Produces plain English explanation — not just a score. Deepfake and AI-generated document detection via Gemma 4 multimodal.</div>
+              <div class="shield-dims">
+                <span class="dim">Consistency 25%</span>
+                <span class="dim">Velocity 20%</span>
+                <span class="dim">Network 25%</span>
+                <span class="dim">Document 20%</span>
+                <span class="dim">Behavioural 10%</span>
+              </div>
+              <div style="margin-top:8px;background:rgba(0,0,0,0.25);border-radius:8px;padding:8px;font-size:11px;color:#fff;">
+                ✅ On-premise — data never leaves carrier<br>
+                ✅ Deepfake + AI document detection<br>
+                ✅ Plain English explanation to adjuster
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Combined signal callout -->
+          <div style="margin-top:10px;background:#7F1D1D;border-radius:10px;padding:12px 16px;color:#fff;">
+            <div style="font-size:11px;font-weight:900;letter-spacing:1px;margin-bottom:4px;">⚡ THE UNIQUE SIGNAL — NO COMPETITOR HAS THIS</div>
+            <div style="font-size:11px;line-height:1.6;">When Shield 1 detects an AI hallucination — Shield 2 knows about it when scoring the related claim. If an AI invented a policy clause and a claimant later claims against it — Sentinel catches the connection. Shift Technology and FRISS run blind to each other. Sentinel sees both.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="arr-down">↓</div>
+
+  <!-- ── LANE 4: OUTPUT ── -->
+  <div class="lane lane-purple">
+    <div class="lane-label">Output</div>
+    <div class="lane-body">
+      <div class="row">
+        <div class="box purple-box">
+          <span class="tag">Apex Output</span>
+          <span class="title">📄 Implementation Package</span>
+          <span class="desc">Gap report · Underwriting blueprint · Claims workflow · Compliance report · Test suite — all in one downloadable report. Ready on day one.</span>
+        </div>
+        <div class="box purple-box">
+          <span class="tag">Sentinel Shield Output</span>
+          <span class="title">🔐 AI Risk Audit Trail</span>
+          <span class="desc">Every AI decision scored, logged, and sealed. EU AI Act Article 12 compliant. FCA ready. Board-level visibility into every AI output.</span>
+        </div>
+        <div class="box purple-box">
+          <span class="tag">Sentinel Fraud Output</span>
+          <span class="title">🚨 Fraud Decision + Reason</span>
+          <span class="desc">Fraud risk score 0–100 plus a plain English explanation. Pay · Investigate · Reject. Adjuster gets a reason, not just a number.</span>
+        </div>
+        <div class="box purple-box">
+          <span class="tag">Combined Output</span>
+          <span class="title">📊 Single Dashboard</span>
+          <span class="desc">One view. Every AI risk event. Every fraud flag. Every compliance breach. One audit trail. One regulator inspection. Everything covered.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="arr-down">↓</div>
+
+  <!-- ── LANE 5: REVENUE ── -->
+  <div class="lane lane-amber">
+    <div class="lane-label">Revenue</div>
+    <div class="lane-body">
+      <div class="rev-grid">
+        <div class="rev-box">
+          <span class="rev-num">$750K–2M</span>
+          <span class="rev-label">Annual licence per carrier<br>Sentinel Shield + Fraud combined</span>
+        </div>
+        <div class="rev-box">
+          <span class="rev-num">$0.02/tx</span>
+          <span class="rev-label">Per AI transaction scored<br>+ $0.50–2.00 per claim scored</span>
+        </div>
+        <div class="rev-box">
+          <span class="rev-num">$2–5M</span>
+          <span class="rev-label">Data licensing per year<br>AI risk + fraud signals to reinsurers</span>
+        </div>
+        <div class="rev-box">
+          <span class="rev-num">30%</span>
+          <span class="rev-label">Armilla channel commission<br>AI liability insurance referrals</span>
+        </div>
+      </div>
+      <div style="margin-top:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+        <div style="background:#fff;border:2px solid #D3D1C7;border-radius:10px;padding:12px;text-align:center;">
+          <div style="font-size:18px;font-weight:900;color:#B86A00;">$4–8M</div>
+          <div style="font-size:10px;color:#5A5A5A;margin-top:2px;">Year 1 ARR</div>
+        </div>
+        <div style="background:#fff;border:2px solid #D3D1C7;border-radius:10px;padding:12px;text-align:center;">
+          <div style="font-size:18px;font-weight:900;color:#B86A00;">$102–163M</div>
+          <div style="font-size:10px;color:#5A5A5A;margin-top:2px;">Year 5 ARR</div>
+        </div>
+        <div style="background:#fff;border:2px solid #D3D1C7;border-radius:10px;padding:12px;text-align:center;">
+          <div style="font-size:18px;font-weight:900;color:#B86A00;">$310–500M</div>
+          <div style="font-size:10px;color:#5A5A5A;margin-top:2px;">Year 10 ARR</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="arr-down">↓</div>
+
+  <!-- ── LANE 6: COMPETITIVE POSITION ── -->
+  <div class="lane lane-gray">
+    <div class="lane-label">Vs Competition</div>
+    <div class="lane-body">
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">
+        <div class="box gray-box">
+          <span class="tag">Sapiens Today</span>
+          <span class="title">No native fraud product</span>
+          <span class="desc">Rents Shift Technology for IDITSuite only. No AI risk monitoring. No on-premise option.</span>
+        </div>
+        <div class="box gray-box">
+          <span class="tag">DuckCreek</span>
+          <span class="title">Shift Technology partnership</span>
+          <span class="desc">Cloud-based fraud only. Duck Creek Intelligence launched Dec 2025. No combined AI risk + fraud.</span>
+        </div>
+        <div class="box gray-box">
+          <span class="tag">Guidewire</span>
+          <span class="title">Shift + FRISS partnerships</span>
+          <span class="desc">Most advanced of three but still third-party dependent. No on-premise native product.</span>
+        </div>
+        <div class="box" style="background:#0F6E56;color:#fff;">
+          <span class="tag" style="color:rgba(255,255,255,0.75);">Sapiens Sentinel</span>
+          <span class="title">✅ Only native on-premise combined product</span>
+          <span class="desc">AI risk + fraud on one node. On-premise. Plain English. Cross-platform. Sapiens owns the IP. No competitor has all of this.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Bottom summary -->
+<div style="margin-top:20px;background:#1A1A1A;border-radius:14px;padding:20px 24px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;">
+  <div style="text-align:center;">
+    <div style="font-size:26px;font-weight:900;color:#86EFAC;">Sapiens Apex</div>
+    <div style="font-size:12px;color:#9CA3AF;margin-top:4px;">Eliminates 6–8 weeks of manual delivery work. Saves $3.8M/year in delivery cost. ROI 40:1.</div>
+  </div>
+  <div style="text-align:center;border-left:1px solid #333;border-right:1px solid #333;">
+    <div style="font-size:26px;font-weight:900;color:#FCA5A5;">Sentinel Shield</div>
+    <div style="font-size:12px;color:#9CA3AF;margin-top:4px;">Monitors every AI output. EU AI Act compliant. The only on-premise AI risk monitor for insurance.</div>
+  </div>
+  <div style="text-align:center;">
+    <div style="font-size:26px;font-weight:900;color:#FDE68A;">Sentinel Fraud</div>
+    <div style="font-size:12px;color:#9CA3AF;margin-top:4px;">Detects fraud on every claim. Plain English explanation. Deepfake detection. Sapiens-owned IP.</div>
+  </div>
+</div>
+
+<p class="footer">Sapiens AI Ecosystem · Concept by Spoorti Mallikarjun Macha · Sapiens International · April 2026 · STRICTLY CONFIDENTIAL</p>
+
+</body>
+</html>
